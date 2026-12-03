@@ -609,6 +609,52 @@ a{color:inherit}
         : `Gracias por avisarnos${p ? '' : (st.nombre ? ', ' + st.nombre : '')}. Los vamos a extrañar.`;
     }
   };
+  
+  const MAX_NOMBRE = 60;
+  const fueraDeNombre = /[^\p{L}\p{M} .'’&-]/u;
+  const limpiaNombre = t => String(t).normalize('NFC').replace(/\s+/g, ' ').replace(/[^\p{L}\p{M} .'’&-]/gu, '').replace(/ {2,}/g, ' ').slice(0, MAX_NOMBRE);
+  const revisaNombre = t => {
+    const v = String(t).normalize('NFC').replace(/\s+/g, ' ').trim();
+    if (!v) return 'Escribe tu nombre para confirmar.';
+    if (v.length > MAX_NOMBRE) return 'El nombre es muy largo: máximo ' + MAX_NOMBRE + ' letras.';
+    if (fueraDeNombre.test(v)) return 'Escribe solo tu nombre, sin números ni símbolos.';
+    if ((v.match(/\p{L}/gu) || []).length < 2) return 'Escribe tu nombre para confirmar.';
+    return '';
+  };
+  const campoNombre = document.getElementById('rs-nombre');
+  const errNombre = form && $('[data-error]', form);
+  const avisaNombre = msg => {
+    if (!campoNombre) return;
+    if (errNombre) { errNombre.textContent = msg; errNombre.hidden = !msg; }
+    if (msg) campoNombre.setAttribute('aria-invalid', 'true'); else campoNombre.removeAttribute('aria-invalid');
+  };
+  if (campoNombre) {
+    campoNombre.maxLength = MAX_NOMBRE;
+    campoNombre.setAttribute('autocapitalize', 'words');
+    campoNombre.setAttribute('spellcheck', 'false');
+    campoNombre.setAttribute('enterkeyhint', 'done');
+    if (errNombre) {
+      if (!errNombre.id) errNombre.id = 'rs-error';
+      errNombre.setAttribute('role', 'alert');
+      campoNombre.setAttribute('aria-describedby', errNombre.id);
+    }
+    campoNombre.addEventListener('paste', e => {
+      const cd = e.clipboardData || window.clipboardData;
+      const t = cd ? cd.getData('text') : '';
+      if (t && (/[\r\n]/.test(t.trim()) || revisaNombre(t))) {
+        e.preventDefault();
+        avisaNombre('Por seguridad solo se puede pegar un nombre corto, sin números, símbolos ni varias líneas.');
+      }
+    });
+    const alEscribir = e => {
+      if (e && e.isComposing) return;
+      const v = limpiaNombre(campoNombre.value);
+      if (v !== campoNombre.value) { campoNombre.value = v; avisaNombre('Solo se permiten letras y espacios.'); }
+      else if (errNombre && !errNombre.hidden && !revisaNombre(v)) avisaNombre('');
+    };
+    campoNombre.addEventListener('input', alEscribir);
+    campoNombre.addEventListener('compositionend', () => alEscribir());
+  }
   const reinicia = () => { const p = pase(); st.lugares = p ? p.lugares : 1; st.enviado = false; st.va = true; pinta(); };
   if (form) {
     $$('[data-asiste]', form).forEach(b => b.addEventListener('click', () => { st.va = b.dataset.asiste === 'si'; pinta(); }));
@@ -617,13 +663,13 @@ a{color:inherit}
     $('[data-cambiar]', form).addEventListener('click', () => { st.enviado = false; pinta(); });
     form.addEventListener('submit', e => {
       e.preventDefault();
-      const campo = document.getElementById('rs-nombre');
-      const err = $('[data-error]', form);
-      if (!pase()) {
-        st.nombre = (campo && campo.value.trim()) || '';
-        if (!st.nombre) { if (err) err.hidden = false; campo && campo.focus(); return; }
+      if (!pase() && campoNombre) {
+        const problema = revisaNombre(campoNombre.value);
+        if (problema) { avisaNombre(problema); campoNombre.focus(); return; }
+        st.nombre = campoNombre.value.normalize('NFC').replace(/\s+/g, ' ').trim();
+        campoNombre.value = st.nombre;
       }
-      if (err) err.hidden = true;
+      avisaNombre('');
       st.enviado = true; pinta();
     });
   }
