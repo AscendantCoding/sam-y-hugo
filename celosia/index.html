@@ -58,6 +58,27 @@
 .rs-num{font:500 30px/1 'Cormorant Garamond',serif;min-width:26px;text-align:center}
 .rs-campo{width:100%;height:48px;padding:0 14px;font:400 16px 'Jost',sans-serif;border-radius:0}
 @media (prefers-reduced-motion:reduce){.env-card,.env-flap,.env-seal,.sobre{transition:none}.sobre-tip,.musica.sonando::after{animation:none}}
+
+.foto-zoom{cursor:zoom-in}
+.foto-zoom:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.visor-abierto,.visor-abierto body{overflow:hidden}
+.visor{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(16,24,32,.94);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease;touch-action:pinch-zoom;-webkit-tap-highlight-color:transparent;overscroll-behavior:contain}
+.visor[hidden]{display:none}
+.visor.ver{opacity:1;visibility:visible}
+.visor-img{display:block;width:auto;height:auto;max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);object-fit:contain;box-shadow:0 18px 50px rgba(0,0,0,.45);transform:scale(.96);transition:transform .25s ease,opacity .2s ease;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.visor.ver .visor-img{transform:none}
+.visor-img.cargando{opacity:0}
+.visor button{position:absolute;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
+.visor button[hidden]{display:none}
+.visor button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.visor button svg{width:24px;height:24px}
+.visor-x{top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px))}
+.visor-ant,.visor-sig{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.visor-ant{left:calc(50% - 116px)}
+.visor-sig{right:calc(50% - 116px)}
+.visor-n{position:absolute;left:0;right:0;bottom:calc(31px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:rgba(255,255,255,.8);font:400 13px/18px 'Jost',sans-serif;letter-spacing:.22em;pointer-events:none}
+@media (min-width:760px) and (hover:hover){.visor-img{max-width:calc(100vw - 200px);max-height:calc(100vh - 140px)}.visor-ant,.visor-sig{bottom:auto;top:50%;margin-top:-24px}.visor-ant{left:28px}.visor-sig{right:28px}.visor button:hover{background:rgba(255,255,255,.26)}}
+@media (prefers-reduced-motion:reduce){.visor,.visor-img{transition:none}}
 </style>
 <style>
 
@@ -517,6 +538,102 @@ p{margin:0}
   }
   window.addEventListener('hashchange', reinicia);
   reinicia();
+  
+  {
+    const fotos = $$('img').filter(i => !i.closest('.sobre'));
+    const lista = [];
+    fotos.forEach(i => {
+      if (!lista.some(x => x.src === i.src)) lista.push({ src: i.src, alt: i.alt });
+      i.classList.add('foto-zoom');
+      i.tabIndex = 0;
+      i.setAttribute('aria-haspopup', 'dialog');
+    });
+    if (lista.length) {
+      const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+      const v = document.createElement('div');
+      v.className = 'visor';
+      v.hidden = true;
+      v.setAttribute('role', 'dialog');
+      v.setAttribute('aria-modal', 'true');
+      v.setAttribute('aria-label', 'Foto ampliada');
+      v.innerHTML = '<img class="visor-img" alt="">'
+        + '<button type="button" class="visor-x" aria-label="Cerrar">' + svg('M6 6l12 12M18 6 6 18') + '</button>'
+        + '<button type="button" class="visor-ant" aria-label="Foto anterior">' + svg('M15 5l-7 7 7 7') + '</button>'
+        + '<button type="button" class="visor-sig" aria-label="Foto siguiente">' + svg('M9 5l7 7-7 7') + '</button>'
+        + '<p class="visor-n" aria-live="polite"></p>';
+      document.body.appendChild(v);
+      const img = $('.visor-img', v), num = $('.visor-n', v), btns = $$('button', v);
+      const [bx, ba, bs] = btns;
+      if (lista.length < 2) { ba.hidden = bs.hidden = num.hidden = true; }
+      let n = 0, origen = null, cierre = null;
+      const muestra = k => {
+        n = (k + lista.length) % lista.length;
+        img.classList.add('cargando');
+        img.onload = () => img.classList.remove('cargando');
+        img.src = lista[n].src;
+        img.alt = lista[n].alt;
+        if (img.complete) img.classList.remove('cargando');
+        num.textContent = (n + 1) + ' / ' + lista.length;
+        [n + 1, n - 1].forEach(j => { new Image().src = lista[(j + lista.length) % lista.length].src; });
+      };
+      const abierto = () => v.classList.contains('ver');
+      const abre = (k, el) => {
+        origen = el;
+        muestra(k);
+        clearTimeout(cierre);
+        v.hidden = false;
+        document.documentElement.classList.add('visor-abierto');
+        requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('ver')));
+        bx.focus({ preventScroll: true });
+        history.pushState({ visor: 1 }, '', location.href);
+      };
+      const oculta = () => {
+        if (!abierto()) return;
+        v.classList.remove('ver');
+        document.documentElement.classList.remove('visor-abierto');
+        cierre = setTimeout(() => { v.hidden = true; }, 260);
+        if (origen && v.contains(document.activeElement)) origen.focus({ preventScroll: true });
+      };
+      const cierra = () => { if (history.state && history.state.visor) history.back(); else oculta(); };
+      window.addEventListener('popstate', oculta);
+      bx.addEventListener('click', cierra);
+      ba.addEventListener('click', () => muestra(n - 1));
+      bs.addEventListener('click', () => muestra(n + 1));
+      v.addEventListener('click', e => { if (e.target === v) cierra(); });
+      document.addEventListener('click', e => {
+        if (abierto() || e.target.closest('a, button, input, label, select, textarea, summary, form, .sobre, .visor, .musica')) return;
+        let f = e.target.closest('img.foto-zoom');
+        if (!f) {
+          f = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('foto-zoom'));
+          if (f && !(e.target.contains(f) || f.parentElement.contains(e.target))) f = null;
+        }
+        if (f) abre(lista.findIndex(x => x.src === f.src), f);
+      });
+      fotos.forEach(f => f.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abre(lista.findIndex(x => x.src === f.src), f); }
+      }));
+      document.addEventListener('keydown', e => {
+        if (!abierto()) return;
+        if (e.key === 'Escape') cierra();
+        else if (e.key === 'ArrowRight' && lista.length > 1) muestra(n + 1);
+        else if (e.key === 'ArrowLeft' && lista.length > 1) muestra(n - 1);
+        else if (e.key === 'Tab') {
+          const vis = btns.filter(b => !b.hidden), i = vis.indexOf(document.activeElement);
+          e.preventDefault();
+          vis[(i + (e.shiftKey ? -1 : 1) + vis.length) % vis.length].focus();
+        }
+      });
+      let t0 = null;
+      v.addEventListener('touchstart', e => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+      v.addEventListener('touchend', e => {
+        if (!t0 || (window.visualViewport && visualViewport.scale > 1.05)) { t0 = null; return; }
+        const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+        t0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && lista.length > 1) muestra(n + (dx < 0 ? 1 : -1));
+        else if (dy > 90 && dy > Math.abs(dx) * 1.4) cierra();
+      });
+    }
+  }
 }
 </script>
 </body>
