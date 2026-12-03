@@ -79,6 +79,18 @@
 .visor-n{position:absolute;left:0;right:0;bottom:calc(31px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:rgba(255,255,255,.8);font:400 13px/18px 'Jost',sans-serif;letter-spacing:.22em;pointer-events:none}
 @media (min-width:760px) and (hover:hover){.visor-img{max-width:calc(100vw - 200px);max-height:calc(100vh - 140px)}.visor-ant,.visor-sig{bottom:auto;top:50%;margin-top:-24px}.visor-ant{left:28px}.visor-sig{right:28px}.visor button:hover{background:rgba(255,255,255,.26)}}
 @media (prefers-reduced-motion:reduce){.visor,.visor-img{transition:none}}
+
+.anim [data-anim]{transition:opacity 1s cubic-bezier(.2,.65,.2,1) var(--d,0s),transform 1.1s cubic-bezier(.2,.65,.2,1) var(--d,0s),clip-path 1.35s cubic-bezier(.7,0,.2,1) var(--d,0s)}
+.anim [data-anim]:not(.in){opacity:0;transform:translateY(30px)}
+.anim [data-anim="aparece"]:not(.in){transform:none}
+.anim [data-anim="giro"]:not(.in){transform:scale(.55) rotate(-50deg)}
+.anim [data-anim="foto"]{clip-path:inset(0 0 0 0)}
+.anim [data-anim="foto"]:not(.in){opacity:1;transform:none;clip-path:inset(47% 0 47% 0)}
+.anim [data-anim="foto"] img{transition:transform 1.8s cubic-bezier(.2,.65,.2,1) var(--d,0s)}
+.anim [data-anim="foto"]:not(.in) img{transform:scale(1.16)}
+.anim [data-anim="zoom"]{transition:transform 3.2s cubic-bezier(.2,.65,.2,1) var(--d,0s)}
+.anim [data-anim="zoom"]:not(.in){opacity:1;transform:scale(1.12)}
+[tabindex="-1"]:focus{outline:none}
 </style>
 <style>
 
@@ -537,9 +549,35 @@ a{color:inherit}
   musica.alCambiar = pintaMusica;
   btnMusica && btnMusica.addEventListener('click', () => { musica.on ? musica.stop() : musica.play(); pintaMusica(); });
 
+  const lentoAnim = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  
+  const arrancaAnim = (() => {
+    $$('[data-anim-grupo]').forEach(g => {
+      const tipo = g.dataset.animGrupo || 'sube';
+      const paso = parseFloat(g.dataset.animPaso || '0.1');
+      const ini = parseFloat(g.dataset.animDesde || '0');
+      [...g.children].forEach((c, i) => {
+        if (!c.hasAttribute('data-anim')) c.setAttribute('data-anim', tipo);
+        if (!c.style.getPropertyValue('--d')) c.style.setProperty('--d', (ini + i * paso).toFixed(2) + 's');
+      });
+    });
+    if (!$$('[data-anim]').length || !lentoAnim || !('IntersectionObserver' in window)) return () => { };
+    document.documentElement.classList.add('anim');
+    let io = null;
+    return () => {
+      if (io) return;
+      io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }), { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+      $$('[data-anim]').forEach(el => io.observe(el));
+    };
+  })();
+
   
   const sobre = document.getElementById('sobre');
-  const lento = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lento = lentoAnim;
   if (sobre) {
     document.documentElement.classList.add('con-sobre');
     const abrir = () => {
@@ -549,12 +587,16 @@ a{color:inherit}
       setTimeout(() => {
         sobre.classList.add('fuera');
         document.documentElement.classList.remove('con-sobre');
+        arrancaAnim();
         if (btnMusica) btnMusica.hidden = false;
       }, lento ? 1500 : 60);
       setTimeout(() => { sobre.hidden = true; }, lento ? 2300 : 700);
     };
     $$('[data-abrir]', sobre).forEach(b => b.addEventListener('click', abrir));
-  } else if (btnMusica) btnMusica.hidden = false;
+  } else {
+    if (btnMusica) btnMusica.hidden = false;
+    arrancaAnim();
+  }
 
   
   const st = { va: true, lugares: 1, enviado: false, nombre: '' };
@@ -656,6 +698,19 @@ a{color:inherit}
       st.enviado = true; pinta();
     });
   }
+  
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = decodeURIComponent(a.getAttribute('href').slice(1));
+    if (!id || /^pase-/.test(id)) return;
+    const destino = document.getElementById(id);
+    if (!destino) return;
+    e.preventDefault();
+    destino.scrollIntoView({ behavior: lentoAnim ? 'smooth' : 'auto', block: 'start' });
+    if (!destino.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(destino.tagName)) destino.setAttribute('tabindex', '-1');
+    destino.focus({ preventScroll: true });
+  });
   window.addEventListener('hashchange', reinicia);
   reinicia();
   

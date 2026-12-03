@@ -79,6 +79,18 @@
 .visor-n{position:absolute;left:0;right:0;bottom:calc(31px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:rgba(255,255,255,.8);font:400 13px/18px 'Jost',sans-serif;letter-spacing:.22em;pointer-events:none}
 @media (min-width:760px) and (hover:hover){.visor-img{max-width:calc(100vw - 200px);max-height:calc(100vh - 140px)}.visor-ant,.visor-sig{bottom:auto;top:50%;margin-top:-24px}.visor-ant{left:28px}.visor-sig{right:28px}.visor button:hover{background:rgba(255,255,255,.26)}}
 @media (prefers-reduced-motion:reduce){.visor,.visor-img{transition:none}}
+
+.anim [data-anim]{transition:opacity 1s cubic-bezier(.2,.65,.2,1) var(--d,0s),transform 1.1s cubic-bezier(.2,.65,.2,1) var(--d,0s),clip-path 1.35s cubic-bezier(.7,0,.2,1) var(--d,0s)}
+.anim [data-anim]:not(.in){opacity:0;transform:translateY(30px)}
+.anim [data-anim="aparece"]:not(.in){transform:none}
+.anim [data-anim="giro"]:not(.in){transform:scale(.55) rotate(-50deg)}
+.anim [data-anim="foto"]{clip-path:inset(0 0 0 0)}
+.anim [data-anim="foto"]:not(.in){opacity:1;transform:none;clip-path:inset(47% 0 47% 0)}
+.anim [data-anim="foto"] img{transition:transform 1.8s cubic-bezier(.2,.65,.2,1) var(--d,0s)}
+.anim [data-anim="foto"]:not(.in) img{transform:scale(1.16)}
+.anim [data-anim="zoom"]{transition:transform 3.2s cubic-bezier(.2,.65,.2,1) var(--d,0s)}
+.anim [data-anim="zoom"]:not(.in){opacity:1;transform:scale(1.12)}
+[tabindex="-1"]:focus{outline:none}
 </style>
 <style>
 
@@ -143,6 +155,7 @@ a{color:var(--azul-t)}
 .foto-sola{padding-block:clamp(40px,7vw,72px)}
 .foto{position:relative;margin:0 auto;max-width:460px;padding:10px;background:var(--crema);border:3px solid var(--azul);box-shadow:0 14px 34px rgba(44,63,78,.14)}
 .foto::after{content:"";position:absolute;inset:22px;border:1px solid rgba(255,255,255,.85);pointer-events:none}
+.foto-in{overflow:hidden}
 .foto img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .detalles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;margin-top:26px;text-align:center}
 .detalles b{display:block;font-weight:600;font-size:19px}
@@ -205,8 +218,8 @@ a{color:var(--azul-t)}
 </div>
 
 <header class="hero">
-  <img src="fotos/f3.jpg" alt="Samantha y Hugo bajo un arco de piedra en la hacienda">
-  <div class="hero-txt">
+  <img src="fotos/f3.jpg" alt="Samantha y Hugo bajo un arco de piedra en la hacienda" data-anim="zoom">
+  <div class="hero-txt" data-anim-grupo="sube" data-anim-paso="0.16" data-anim-desde="0.2">
     <p class="kick">Nos casamos</p>
     <h1><span>Samantha</span><em>&amp;</em><span>Hugo</span></h1>
     <p class="hero-fecha">13.03.27</p>
@@ -214,10 +227,10 @@ a{color:var(--azul-t)}
   </div>
 </header>
 <div class="rayas"></div>
-<div class="pase-band" data-si-pase hidden><span>Esta invitación es para</span><strong data-pase-nombre></strong><span data-pase-lugares></span></div>
+<div class="pase-band" data-si-pase hidden data-anim="aparece"><span>Esta invitación es para</span><strong data-pase-nombre></strong><span data-pase-lugares></span></div>
 
 <section class="band rayado">
-  <div class="wrap"><div class="frame">
+  <div class="wrap"><div class="frame" data-anim>
     <p class="frase">«Cuando te das cuenta de que quieres pasar el resto de tu vida con alguien, deseas que el resto de tu vida empiece lo antes posible.»</p>
     <p class="kick" style="margin-top:26px;color:var(--gris);font-size:11px">Con la bendición de nuestros padres</p>
     <div class="padres">
@@ -228,32 +241,32 @@ a{color:var(--azul-t)}
 </section>
 
 <section class="band foto-sola">
-  <figure class="foto"><img src="fotos/f1.jpg" alt="Samantha y Hugo sentados bajo un árbol" loading="lazy" style="object-position:50% 62%"></figure>
+  <figure class="foto" data-anim><div class="foto-in" data-anim="foto" style="--d:.15s"><img src="fotos/f1.jpg" alt="Samantha y Hugo sentados bajo un árbol" loading="lazy" style="object-position:50% 62%"></div></figure>
 </section>
 
 <section class="band centro">
   <div class="wrap">
-    <h2 class="t">Faltan</h2>
-    <div class="cd" role="timer" aria-label="Tiempo para la boda">
+    <h2 class="t" data-anim>Faltan</h2>
+    <div class="cd" data-anim-grupo data-anim-paso="0.12" role="timer" aria-label="Tiempo para la boda">
       <div><span data-cd="d">100</span><small>Días</small></div>
       <div><span data-cd="h">00</span><small>Horas</small></div>
       <div><span data-cd="m">00</span><small>Min</small></div>
       <div><span data-cd="s">00</span><small>Seg</small></div>
     </div>
-    <a class="btn lin" data-cal href="https://calendar.google.com/">Agregar al calendario</a>
+    <a class="btn lin" data-anim style="--d:.5s" data-cal href="https://calendar.google.com/">Agregar al calendario</a>
   </div>
 </section>
 
 <section class="band suave">
   <div class="wrap">
-    <h2 class="t">Itinerario</h2>
-    <p class="sub">Sábado 13 de marzo de 2027</p>
-    <div class="itin" data-itinerario="iconos"></div>
+    <h2 class="t" data-anim>Itinerario</h2>
+    <p class="sub" data-anim style="--d:.1s">Sábado 13 de marzo de 2027</p>
+    <div class="itin" data-itinerario="iconos" data-anim-grupo data-anim-paso="0.07" data-anim-desde="0.15"></div>
   </div>
 </section>
 
 <section class="band">
-  <div class="wrap ancho lugares">
+  <div class="wrap ancho lugares" data-anim-grupo data-anim-paso="0.15">
     <div class="frame lugar">
       <h3>Misa</h3>
       <p class="hora">4:00 pm</p>
@@ -272,13 +285,13 @@ a{color:var(--azul-t)}
 </section>
 
 <section class="band foto-sola rayado">
-  <figure class="foto"><img src="fotos/f2.jpg" alt="Samantha y Hugo abrazados en el patio" loading="lazy" style="object-position:50% 45%"></figure>
+  <figure class="foto" data-anim><div class="foto-in" data-anim="foto" style="--d:.15s"><img src="fotos/f2.jpg" alt="Samantha y Hugo abrazados en el patio" loading="lazy" style="object-position:50% 45%"></div></figure>
 </section>
 
 <section class="band">
   <div class="wrap ancho">
-    <h2 class="s">Otros detalles</h2>
-    <div class="detalles">
+    <h2 class="s" data-anim>Otros detalles</h2>
+    <div class="detalles" data-anim-grupo data-anim-paso="0.1" data-anim-desde="0.1">
       <div><b>Código de vestimenta</b><span>Formal</span></div>
       <div><b>Colores a evitar</b><span>Blanco e ivory</span></div>
       <div><b>Solo adultos</b><span>Celebración solo para adultos</span></div>
@@ -288,11 +301,11 @@ a{color:var(--azul-t)}
 </section>
 
 <section class="band foto-sola suave">
-  <figure class="foto"><img src="fotos/f5.jpg" alt="Samantha y Hugo en el pasto con su perrito" loading="lazy" style="object-position:50% 70%"></figure>
+  <figure class="foto" data-anim><div class="foto-in" data-anim="foto" style="--d:.15s"><img src="fotos/f5.jpg" alt="Samantha y Hugo en el pasto con su perrito" loading="lazy" style="object-position:50% 70%"></div></figure>
 </section>
 
 <section class="band rayado">
-  <div class="wrap"><div class="frame regalo">
+  <div class="wrap"><div class="frame regalo" data-anim>
     <h2 class="s">Sugerencia de regalos</h2>
     <p style="margin-top:12px">Tu presencia es nuestro mejor regalo. Si deseas tener un detalle, te dejamos las siguientes opciones:</p>
     <p class="kick">Lluvia de sobres</p>
@@ -313,9 +326,9 @@ a{color:var(--azul-t)}
 
 <section class="band hospedaje foto-fondo">
   <div class="wrap ancho">
-    <h2 class="t">Hospedaje</h2>
-    <p class="sub">Hoteles recomendados</p>
-    <div class="hoteles">
+    <h2 class="t" data-anim>Hospedaje</h2>
+    <p class="sub" data-anim style="--d:.1s">Hoteles recomendados</p>
+    <div class="hoteles" data-anim-grupo data-anim-paso="0.15" data-anim-desde="0.1">
       <div class="hotel"><h3>Hotel Boutique Casa Calisa</h3><p>+52 474 100 8271 · casacalisa.com</p><div class="acc"><a class="btn" href="tel:+524741008271">Llamar</a><a class="btn" target="_blank" rel="noopener" href="https://casacalisa.com">Ver sitio</a></div></div>
       <div class="hotel"><h3>Hotel 100EGA</h3><p>+52 474 738 0056</p><div class="acc"><a class="btn" href="tel:+524747380056">Llamar</a></div></div>
     </div>
@@ -324,7 +337,7 @@ a{color:var(--azul-t)}
 
 <section class="band foto-fondo f1" id="confirmar">
   <div class="wrap">
-    <form id="rsvp" class="rsvp" novalidate>
+    <form id="rsvp" class="rsvp" novalidate data-anim>
       <h2>Confirma tu asistencia</h2>
       <p class="nota">Fecha límite: 31 de enero de 2027<br>Evento solo para adultos</p>
       <div data-form>
@@ -340,7 +353,7 @@ a{color:var(--azul-t)}
 </section>
 
 <section class="band cierre">
-  <div class="wrap"><div class="frame">
+  <div class="wrap"><div class="frame" data-anim>
     <p class="s">Samantha &amp; Hugo</p>
     <p class="fecha">13.03.27</p>
     <p class="sub">Gracias por ser parte de nuestra historia</p>
@@ -446,9 +459,35 @@ a{color:var(--azul-t)}
   musica.alCambiar = pintaMusica;
   btnMusica && btnMusica.addEventListener('click', () => { musica.on ? musica.stop() : musica.play(); pintaMusica(); });
 
+  const lentoAnim = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  
+  const arrancaAnim = (() => {
+    $$('[data-anim-grupo]').forEach(g => {
+      const tipo = g.dataset.animGrupo || 'sube';
+      const paso = parseFloat(g.dataset.animPaso || '0.1');
+      const ini = parseFloat(g.dataset.animDesde || '0');
+      [...g.children].forEach((c, i) => {
+        if (!c.hasAttribute('data-anim')) c.setAttribute('data-anim', tipo);
+        if (!c.style.getPropertyValue('--d')) c.style.setProperty('--d', (ini + i * paso).toFixed(2) + 's');
+      });
+    });
+    if (!$$('[data-anim]').length || !lentoAnim || !('IntersectionObserver' in window)) return () => { };
+    document.documentElement.classList.add('anim');
+    let io = null;
+    return () => {
+      if (io) return;
+      io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }), { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+      $$('[data-anim]').forEach(el => io.observe(el));
+    };
+  })();
+
   
   const sobre = document.getElementById('sobre');
-  const lento = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lento = lentoAnim;
   if (sobre) {
     document.documentElement.classList.add('con-sobre');
     const abrir = () => {
@@ -458,12 +497,16 @@ a{color:var(--azul-t)}
       setTimeout(() => {
         sobre.classList.add('fuera');
         document.documentElement.classList.remove('con-sobre');
+        arrancaAnim();
         if (btnMusica) btnMusica.hidden = false;
       }, lento ? 1500 : 60);
       setTimeout(() => { sobre.hidden = true; }, lento ? 2300 : 700);
     };
     $$('[data-abrir]', sobre).forEach(b => b.addEventListener('click', abrir));
-  } else if (btnMusica) btnMusica.hidden = false;
+  } else {
+    if (btnMusica) btnMusica.hidden = false;
+    arrancaAnim();
+  }
 
   
   const st = { va: true, lugares: 1, enviado: false, nombre: '' };
@@ -565,6 +608,19 @@ a{color:var(--azul-t)}
       st.enviado = true; pinta();
     });
   }
+  
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = decodeURIComponent(a.getAttribute('href').slice(1));
+    if (!id || /^pase-/.test(id)) return;
+    const destino = document.getElementById(id);
+    if (!destino) return;
+    e.preventDefault();
+    destino.scrollIntoView({ behavior: lentoAnim ? 'smooth' : 'auto', block: 'start' });
+    if (!destino.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(destino.tagName)) destino.setAttribute('tabindex', '-1');
+    destino.focus({ preventScroll: true });
+  });
   window.addEventListener('hashchange', reinicia);
   reinicia();
   
