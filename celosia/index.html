@@ -547,19 +547,24 @@ p{margin:0}
       errNombre.setAttribute('role', 'alert');
       campoNombre.setAttribute('aria-describedby', errNombre.id);
     }
+    const SEGURIDAD = 'Por seguridad solo se puede pegar un nombre corto, sin números, símbolos ni varias líneas.';
+    const rechaza = t => t && (/[\r\n]/.test(t.trim()) || revisaNombre(t));
     campoNombre.addEventListener('paste', e => {
       const cd = e.clipboardData || window.clipboardData;
-      const t = cd ? cd.getData('text') : '';
-      if (t && (/[\r\n]/.test(t.trim()) || revisaNombre(t))) {
-        e.preventDefault();
-        avisaNombre('Por seguridad solo se puede pegar un nombre corto, sin números, símbolos ni varias líneas.');
-      }
+      if (rechaza(cd ? cd.getData('text') : '')) { e.preventDefault(); avisaNombre(SEGURIDAD); }
     });
+    campoNombre.addEventListener('drop', e => {
+      if (rechaza(e.dataTransfer ? e.dataTransfer.getData('text') : '')) { e.preventDefault(); avisaNombre(SEGURIDAD); }
+    });
+    let previo = '';
     const alEscribir = e => {
       if (e && e.isComposing) return;
-      const v = limpiaNombre(campoNombre.value);
-      if (v !== campoNombre.value) { campoNombre.value = v; avisaNombre('Solo se permiten letras y espacios.'); }
+      const crudo = campoNombre.value;
+      if (crudo.length - previo.length > 20 && fueraDeNombre.test(crudo)) { campoNombre.value = previo; avisaNombre(SEGURIDAD); return; }
+      const v = limpiaNombre(crudo);
+      if (v !== crudo) { campoNombre.value = v; avisaNombre('Solo se permiten letras y espacios.'); }
       else if (errNombre && !errNombre.hidden && !revisaNombre(v)) avisaNombre('');
+      previo = campoNombre.value;
     };
     campoNombre.addEventListener('input', alEscribir);
     campoNombre.addEventListener('compositionend', () => alEscribir());
