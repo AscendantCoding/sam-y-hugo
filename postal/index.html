@@ -527,7 +527,7 @@ a{color:inherit}
     };
     const play = () => {
       try {
-        if (!a) { a = new Audio('musica/piano.mp3'); a.loop = true; a.volume = 0; }
+        if (!a) { const m = document.querySelector('[data-musica]'); a = new Audio(m ? m.getAttribute('data-musica') : 'musica/piano.mp3'); a.loop = true; a.volume = 0; }
         on = true;
         const p = a.play();
         if (p && p.catch) p.catch(() => { on = false; aviso(); });

@@ -475,7 +475,7 @@ a{color:inherit}
   <a class="pill clara circ sube" href="#inicio" aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 </footer>
 
-<button class="musica" type="button" hidden aria-pressed="false" aria-label="Poner música"><svg class="on" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><svg class="off" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg></button>
+<button class="musica" type="button" data-musica="musica/cancion.mp3" hidden aria-pressed="false" aria-label="Poner música"><svg class="on" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><svg class="off" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg></button>
 <script>
 
 {
@@ -552,7 +552,7 @@ a{color:inherit}
     };
     const play = () => {
       try {
-        if (!a) { a = new Audio('musica/piano.mp3'); a.loop = true; a.volume = 0; }
+        if (!a) { const m = document.querySelector('[data-musica]'); a = new Audio(m ? m.getAttribute('data-musica') : 'musica/piano.mp3'); a.loop = true; a.volume = 0; }
         on = true;
         const p = a.play();
         if (p && p.catch) p.catch(() => { on = false; aviso(); });
