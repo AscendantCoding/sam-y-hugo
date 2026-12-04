@@ -213,6 +213,7 @@ a{color:inherit}
 .dato svg{width:28px;height:28px;color:var(--azul)}
 .dato h3{margin-top:12px;font:500 10.5px/1.5 'Jost',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gris)}
 .dato p{margin-top:6px;font-size:20px;line-height:1.3;color:var(--tinta)}
+.dato p.dato-nota{margin-top:8px;font-size:16.5px;font-style:italic;color:var(--gris)}
 
 
 .regalos{background:var(--arena)}
@@ -242,6 +243,8 @@ a{color:inherit}
 .rsvp .ini em{font:italic 500 30px/1 'Cormorant Garamond',serif;color:var(--azul);margin:0 6px}
 .rsvp h2{margin-top:16px;font:400 clamp(30px,7.6vw,38px)/1.15 'Prata',serif;color:var(--tinta)}
 .chip{display:inline-block;margin-top:16px;padding:8px 16px;border-radius:999px;background:var(--arena);font:500 13px/1.3 'Jost',sans-serif;color:var(--tinta)}
+.chip.dos{padding:10px 22px;border-radius:20px;line-height:1.5}
+.chip.dos span{display:block;font-weight:400;color:var(--gris)}
 .rsvp .limite{margin-top:10px;font-style:italic;color:var(--gris)}
 .rsvp [data-form]{display:flex;flex-direction:column;gap:22px;margin-top:30px;text-align:left}
 .lbl{display:block;margin-bottom:9px;font:500 13.5px/1.3 'Jost',sans-serif;color:var(--tinta)}
@@ -408,7 +411,7 @@ a{color:inherit}
     <div class="detalles" data-anim-grupo data-anim-paso="0.1" data-anim-desde="0.15">
       <div class="dato"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5a2 2 0 1 1 2-2M12 7.5v1.2L3.4 15.2a1 1 0 0 0 .6 1.8h16a1 1 0 0 0 .6-1.8L12 8.7"/></svg><h3>Vestimenta</h3><p>Formal</p></div>
       <div class="dato"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.3 6 10.3a6 6 0 0 1-12 0c0-4 6-10.3 6-10.3zM5 5l14 14"/></svg><h3>Colores a evitar</h3><p>Blanco e ivory</p></div>
-      <div class="dato"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h4l-.4 5a1.6 1.6 0 0 1-3.2 0L6 3zM8 10v8M6 18h4M14 3h4l-.4 5a1.6 1.6 0 0 1-3.2 0L14 3zM16 10v8M14 18h4"/></svg><h3>Solo adultos</h3><p>Celebración solo para adultos</p></div>
+      <div class="dato"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h4l-.4 5a1.6 1.6 0 0 1-3.2 0L6 3zM8 10v8M6 18h4M14 3h4l-.4 5a1.6 1.6 0 0 1-3.2 0L14 3zM16 10v8M14 18h4"/></svg><h3>Solo adultos</h3><p>Esta fiesta será solo para adultos</p><p class="dato-nota">Agradecemos su comprensión</p></div>
       <div class="dato"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v13H4zM4 10.5h16M8.5 4v4M15.5 4v4M9 15l2 2 4-4"/></svg><h3>Confirmación</h3><p>Antes del 31 de enero de 2027</p></div>
     </div>
   </div>
@@ -451,7 +454,7 @@ a{color:inherit}
   <form id="rsvp" class="rsvp" novalidate data-anim>
     <p class="ini" aria-hidden="true">S<em>&amp;</em>H</p>
     <h2>Confirma tu asistencia</h2>
-    <p class="chip">Evento solo para adultos</p>
+    <p class="chip dos">Esta fiesta será solo para adultos.<span>Agradecemos su comprensión.</span></p>
     <p class="limite">Fecha límite: 31 de enero de 2027</p>
     <div data-form>
       <div data-si-pase hidden><span class="lbl">Tu pase</span><p class="pase-box"><strong data-pase-nombre></strong> · <span data-pase-lugares></span></p></div>
