@@ -264,6 +264,12 @@ a{color:inherit}
 .gracias .g-t{font:400 40px/1.1 'Prata',serif;color:var(--tinta)}
 .gracias p+p{margin-top:8px;font-style:italic}
 .gracias .pill{margin-top:20px}
+.banco dd.clabe{font-variant-numeric:tabular-nums}
+.banco dd.clabe span+span{margin-left:.38em}
+.dudas{max-width:520px;margin:34px auto 0;text-align:center}
+.dudas h3{font:400 23px/1.25 'Prata',serif;color:var(--tinta)}
+.dudas p{margin-top:8px;font:400 15px/1.5 'Jost',sans-serif;color:var(--gris)}
+.dudas .acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 
 
 .fin{background:var(--noche);color:var(--piedra);text-align:center;padding:clamp(70px,10vw,104px) max(6vw,18px) calc(96px + env(safe-area-inset-bottom,0px))}
@@ -428,9 +434,9 @@ a{color:inherit}
         <button type="button" class="pill" data-banco aria-expanded="false" aria-controls="banco">Ver datos bancarios</button>
         <div id="banco" class="banco" hidden>
           <dl>
-            <div><dt>Banco</dt><dd>BBVA</dd></div>
+            <div><dt>Banco</dt><dd>Nu México</dd></div>
             <div><dt>Titular</dt><dd>Samantha Maldonado Becerra</dd></div>
-            <div><dt>CLABE</dt><dd>0123 4567 8901 2345 67</dd></div>
+            <div><dt>CLABE</dt><dd class="clabe"><span>0123</span><span>4567</span><span>8901</span><span>2345</span><span>67</span></dd></div>
           </dl>
           <p class="ej">Datos de ejemplo</p>
         </div>
@@ -465,6 +471,11 @@ a{color:inherit}
     </div>
     <div class="gracias" data-gracias hidden><p class="g-t">¡Gracias!</p><p data-gracias-txt></p><button type="button" class="pill" data-cambiar>Cambiar respuesta</button></div>
   </form>
+  <div class="dudas" data-anim>
+    <h3>¿Tienes alguna duda?</h3>
+    <p>Escríbenos: Hugo Lara · 474 000 0000</p>
+    <div class="acc"><a class="pill llena" target="_blank" rel="noopener" href="https://wa.me/524740000000">WhatsApp</a><a class="pill" href="tel:+524740000000">Llamar</a></div>
+  </div>
 </section>
 
 <footer class="fin">
